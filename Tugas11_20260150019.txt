@@ -1,0 +1,198 @@
+# =====================================================================
+# Studi kasus: Junior Data Analyst - membersihkan & menganalisis ulasan
+# =====================================================================
+ 
+# BAGIAN 1: VARIABEL GLOBAL
+# (dibuat di luar fungsi, sesuai perintah soal Fitur 2)
+# Dua Set berisi kata-kata untuk menilai sentimen
+kata_positif = {"keren", "bagus", "suka", "cepat", "membantu"}
+kata_negatif = {"lambat", "jelek", "error", "rusak", "membosankan"}
+daftar_ulasan = []
+ 
+# ---------------------------------------------------------------------
+# BAGIAN 2: FUNGSI-FUNGSI PEMBANTU
+# ---------------------------------------------------------------------
+ 
+def bersihkan_teks(teks):
+    """
+    Membersihkan teks mentah dengan String Methods.
+    Contoh: " Aplikasinya KEREN banget!!! "  ->  "aplikasinya keren banget"
+    """
+    teks = teks.strip()              # 1. hapus spasi di awal & akhir
+    teks = teks.lower()              # 2. ubah ke huruf kecil semua
+    teks = teks.replace("!", "")     # 3. hapus tanda baca satu per satu
+    teks = teks.replace("?", "")
+    teks = teks.replace(".", "")
+    teks = teks.replace(",", "")
+    return teks
+ 
+ 
+def ada_ulasan():
+    """
+    Mengecek apakah database sudah berisi ulasan.
+    Return True jika ada, False jika masih kosong.
+    Dipakai oleh Fitur 2, 3, dan 4 supaya program tidak error
+    saat dijalankan sebelum ada data.
+    """
+    if len(daftar_ulasan) == 0:
+        print("Belum ada ulasan. Silakan input ulasan dulu di menu 1.")
+        return False
+    return True
+ 
+ 
+def tampilkan_menu():
+    """Menampilkan Menu Utama."""
+    print("\n===== MENU UTAMA =====")
+    print("1. Input & Validasi Ulasan")
+    print("2. Analisis Sentimen Sederhana")
+    print("3. Kata Paling Sering Muncul (Top 3)")
+    print("4. Cek Keunikan Kata")
+    print("5. Keluar")
+ 
+ 
+# ---------------------------------------------------------------------
+# BAGIAN 3: FITUR-FITUR (masing-masing berupa Function)
+# ---------------------------------------------------------------------
+ 
+# ----- FITUR 1: Input & Validasi Ulasan -----
+def fitur_input_ulasan():
+    print("\n--- Input & Validasi Ulasan ---")
+ 
+    # Minta user memasukkan ulasan mentah
+    ulasan_mentah = input("Masukkan ulasan: ")
+ 
+    # Bersihkan dengan fungsi bersihkan_teks()
+    ulasan_bersih = bersihkan_teks(ulasan_mentah)
+ 
+    # VALIDASI: kalau kosong setelah dibersihkan, tampilkan error
+    # dan JANGAN disimpan
+    if ulasan_bersih == "":
+        print("ERROR: Ulasan kosong! Ulasan tidak disimpan.")
+    else:
+        daftar_ulasan.append(ulasan_bersih)   # simpan ke List
+        print("Ulasan berhasil disimpan:", ulasan_bersih)
+ 
+ 
+# ----- FITUR 2: Analisis Sentimen Sederhana -----
+def fitur_analisis_sentimen():
+    print("\n--- Analisis Sentimen ---")
+ 
+    if not ada_ulasan():
+        return   # hentikan fungsi jika data kosong
+ 
+    skor_positif = 0
+    skor_negatif = 0
+ 
+    # Looping setiap ulasan di List
+    for ulasan in daftar_ulasan:
+        kata_kata = ulasan.split()      # pecah kalimat menjadi list kata
+ 
+        # Cek tiap kata: ada di set positif atau negatif?
+        for kata in kata_kata:
+            if kata in kata_positif:
+                skor_positif += 1
+            if kata in kata_negatif:
+                skor_negatif += 1
+ 
+    print("Skor positif:", skor_positif)
+    print("Skor negatif:", skor_negatif)
+ 
+    # Tentukan hasil berdasarkan skor terbanyak
+    if skor_positif > skor_negatif:
+        print("Ulasan cenderung POSITIF")
+    elif skor_negatif > skor_positif:
+        print("Ulasan cenderung NEGATIF")
+    else:
+        print("Ulasan NETRAL (skor positif dan negatif sama)")
+ 
+ 
+# ----- FITUR 3: Kata Paling Sering Muncul (Word Frequency) -----
+def fitur_kata_terpopuler():
+    print("\n--- Top 3 Kata Terpopuler ---")
+ 
+    if not ada_ulasan():
+        return
+ 
+    # 1. Gabungkan semua ulasan menjadi satu string panjang
+    teks_gabungan = " ".join(daftar_ulasan)
+ 
+    # 2. Pecah menjadi daftar kata
+    kata_kata = teks_gabungan.split()
+ 
+    # 3. Hitung frekuensi tiap kata memakai Dictionary
+    #    bentuknya: {"kata": jumlah_muncul}
+    frekuensi = {}
+    for kata in kata_kata:
+        if kata in frekuensi:
+            frekuensi[kata] += 1     # kata sudah ada -> tambah 1
+        else:
+            frekuensi[kata] = 1      # kata baru -> mulai dari 1
+ 
+    # 4. Urutkan dari yang paling sering muncul
+    #    items() menghasilkan pasangan (kata, jumlah)
+    #    key=lambda x: x[1] -> urutkan berdasarkan jumlah (indeks ke-1)
+    #    reverse=True       -> dari besar ke kecil
+    hasil_urut = sorted(frekuensi.items(), key=lambda x: x[1], reverse=True)
+ 
+    # 5. Ambil 3 teratas dengan slicing [:3]
+    nomor = 1
+    for kata, jumlah in hasil_urut[:3]:
+        print(f"{nomor}. {kata} ({jumlah} kali)")
+        nomor += 1
+ 
+ 
+# ----- FITUR 4: Cek Keunikan Kata (Set) -----
+def fitur_keunikan_kata():
+    print("\n--- Keunikan Kata ---")
+ 
+    if not ada_ulasan():
+        return
+ 
+    # Gabungkan semua ulasan lalu pecah menjadi daftar kata
+    daftar_kata = " ".join(daftar_ulasan).split()
+ 
+    total_kata = len(daftar_kata)           # semua kata (boleh duplikat)
+    total_unik = len(set(daftar_kata))      # Set otomatis membuang duplikat
+ 
+    print("Total jumlah kata      :", total_kata)
+    print("Total jumlah kata unik :", total_unik)
+ 
+ 
+# ----- FITUR 5: Keluar -----
+def fitur_keluar():
+    print("\nTerima kasih sudah menggunakan program ini. Sampai jumpa!")
+ 
+ 
+# ---------------------------------------------------------------------
+# BAGIAN 4: PROGRAM UTAMA (Menu berulang / looping)
+# ---------------------------------------------------------------------
+ 
+def main():
+    while True:                       # ulang terus sampai user pilih keluar
+        tampilkan_menu()
+ 
+        # ERROR HANDLING: cegah program crash jika user mengetik huruf
+        try:
+            pilihan = int(input("Pilih menu (1-5): "))
+        except ValueError:
+            print("ERROR: Masukkan angka 1 sampai 5!")
+            continue                  # kembali ke awal loop
+ 
+        # Panggil fungsi sesuai pilihan
+        if pilihan == 1:
+            fitur_input_ulasan()
+        elif pilihan == 2:
+            fitur_analisis_sentimen()
+        elif pilihan == 3:
+            fitur_kata_terpopuler()
+        elif pilihan == 4:
+            fitur_keunikan_kata()
+        elif pilihan == 5:
+            fitur_keluar()
+            break                     # keluar dari loop -> program selesai
+        else:
+            print("ERROR: Pilihan tidak ada. Pilih 1-5.")
+ 
+ 
+# Program dimulai dari sini
+main()
